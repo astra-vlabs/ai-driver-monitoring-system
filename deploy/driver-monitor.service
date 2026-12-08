@@ -1,0 +1,20 @@
+# systemd unit for the in-vehicle monitoring loop.
+# Install: sudo cp deploy/driver-monitor.service /etc/systemd/system/
+#          sudo systemctl enable --now driver-monitor
+# Satisfies the "auto-restart on crash" non-functional requirement.
+
+[Unit]
+Description=AI Driver Monitoring System (edge)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/driver_monitor
+ExecStart=/opt/driver_monitor/.venv/bin/python main.py --config config.yaml
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+# EnvironmentFile=/opt/driver_monitor/.env
+
+[Install]
+WantedBy=multi-user.target

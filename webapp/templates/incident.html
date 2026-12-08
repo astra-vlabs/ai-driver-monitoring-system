@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Incident #{{ i.id }} · Driver Monitoring{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{{ url_for('day_view', day=i.day) }}">← {{ i.day }}</a>
+  <h1 class="page-title">
+    <span class="badge tone-{{ i.event_type | event_tone }}">{{ i.event_type | event_label }}</span>
+  </h1>
+  <p class="page-sub">Incident #{{ i.id }} · {{ i.day }} at {{ i.clock }}</p>
+
+  <div class="detail">
+    <div class="shot">
+      {% if i.screenshot_path %}
+        <img src="{{ url_for('screenshot', relpath=i.screenshot_path) }}"
+             alt="Screenshot of {{ i.event_type }}" />
+      {% else %}
+        <div class="no-photo">No screenshot was captured for this incident.</div>
+      {% endif %}
+    </div>
+    <div class="facts">
+      <dl>
+        <dt>Event</dt><dd>{{ i.event_type | event_label }} ({{ i.event_type }})</dd>
+        <dt>Time (local)</dt><dd>{{ i.day }} {{ i.clock }}</dd>
+        <dt>Recorded (UTC)</dt><dd>{{ i.event_iso }}</dd>
+        <dt>Confidence</dt><dd>{{ i.confidence | pct }}</dd>
+        <dt>Driver</dt><dd>{{ i.driver_id }}</dd>
+        <dt>Vehicle</dt><dd>{{ i.vehicle_id }}</dd>
+        <dt>Location</dt>
+        <dd>
+          {% if i.gps_lat is not none and i.gps_lng is not none %}
+            {{ '%.5f, %.5f' % (i.gps_lat, i.gps_lng) }}
+            <a class="back-link" style="margin-left:8px"
+               href="https://www.openstreetmap.org/?mlat={{ i.gps_lat }}&mlon={{ i.gps_lng }}#map=15/{{ i.gps_lat }}/{{ i.gps_lng }}"
+               target="_blank" rel="noopener">map ↗</a>
+          {% else %}—{% endif %}
+        </dd>
+      </dl>
+    </div>
+  </div>
+{% endblock %}

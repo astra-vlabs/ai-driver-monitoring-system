@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_macros.html" import incident_card %}
+{% block title %}Overview · Driver Monitoring{% endblock %}
+
+{% block content %}
+  <h1 class="page-title">Incident overview</h1>
+  <p class="page-sub">Fatigue &amp; intoxication events captured on this vehicle, with screenshots.</p>
+
+  {% if status %}
+  <div class="status-row">
+    {% set s = status.serial %}
+    <span class="badge {{ 'tone-ok' if s and s.connected else 'tone-muted' }}">
+      Hardware:
+      {% if s and s.connected %}Connected{{ ' · ' ~ s.port if s.port else '' }}{% else %}Disconnected{% endif %}
+    </span>
+    {% set c = status.camera %}
+    <span class="badge {{ 'tone-ok' if c and c.connected else 'tone-muted' }}">
+      Camera: {{ 'Connected' if c and c.connected else 'Disconnected' }}
+    </span>
+  </div>
+  {% endif %}
+
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="num">{{ summary.total }}</div>
+      <div class="label">Total incidents</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">{{ summary.today }}</div>
+      <div class="label">Today</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="num">{{ summary.fatigue }}</div>
+      <div class="label">Fatigue alerts</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="num">{{ summary.intoxication }}</div>
+      <div class="label">Intoxication</div>
+    </div>
+  </div>
+
+  {% if recent %}
+    <h2 class="section-head">Latest</h2>
+    <div class="incident-grid">
+      {% for i in recent %}{{ incident_card(i) }}{% endfor %}
+    </div>
+  {% endif %}
+
+  <h2 class="section-head" id="days">By day</h2>
+  {% if days %}
+    <div class="day-grid">
+      {% for d in days %}
+        <a class="day-card" href="{{ url_for('day_view', day=d.day) }}">
+          <div class="date">{{ d.day }}</div>
+          <div class="meta">{{ d.total }} incident{{ '' if d.total == 1 else 's' }} · last {{ d.last_clock }}</div>
+          <div class="counts">
+            {% if d.fatigue %}<span class="badge tone-warn">{{ d.fatigue }} fatigue</span>{% endif %}
+            {% if d.intoxication %}<span class="badge tone-danger">{{ d.intoxication }} intox</span>{% endif %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">No incidents recorded yet. They will appear here as they happen.</div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fleet Driver Monitoring — Dashboard</title>
+  <style>
+    :root { --green:#2e7d32; --yellow:#f9a825; --red:#c62828; --bg:#0f1419; --card:#1b232b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:#e6edf3; }
+    header { padding:1rem 1.5rem; background:#111820; border-bottom:1px solid #263039; }
+    header h1 { margin:0; font-size:1.25rem; }
+    .subtitle { color:#8b98a5; font-size:.85rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1rem; padding:1.5rem; }
+    .card { background:var(--card); border:1px solid #263039; border-radius:10px; padding:1rem 1.25rem; }
+    .card .num { font-size:2rem; font-weight:700; }
+    .card .label { color:#8b98a5; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; }
+    section { padding:0 1.5rem 2rem; }
+    table { width:100%; border-collapse:collapse; background:var(--card); border-radius:10px; overflow:hidden; }
+    th, td { text-align:left; padding:.6rem .9rem; border-bottom:1px solid #263039; font-size:.9rem; }
+    th { color:#8b98a5; text-transform:uppercase; font-size:.72rem; letter-spacing:.05em; }
+    .badge { padding:.15rem .5rem; border-radius:6px; font-size:.75rem; font-weight:600; }
+    .NORMAL { background:#12351a; color:#7fe3a0; }
+    .DROWSY_WARNING { background:#3a3410; color:#f2d97a; }
+    .FATIGUE_ALERT { background:#3a2410; color:#f2b57a; }
+    .INTOXICATION_SUSPECTED { background:#3a1414; color:#f28a8a; }
+    .DRIVER_ABSENT { background:#2a2f38; color:#aeb8c2; }
+    .muted { color:#66727d; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fleet Driver Monitoring</h1>
+    <div class="subtitle">Real-time fatigue &amp; intoxication incident dashboard</div>
+  </header>
+
+  <div class="grid">
+    <div class="card"><div class="num">{{ summary.total_incidents }}</div><div class="label">Total incidents</div></div>
+    <div class="card"><div class="num">{{ summary.incidents_today }}</div><div class="label">Today</div></div>
+    <div class="card"><div class="num">{{ summary.active_drivers }}</div><div class="label">Registered drivers</div></div>
+    <div class="card">
+      <div class="num">{{ summary.by_event_type.get('INTOXICATION_SUSPECTED', 0) }}</div>
+      <div class="label">Intoxication events</div>
+    </div>
+  </div>
+
+  <section>
+    <h2 style="font-size:1rem;">Recent incidents</h2>
+    <table>
+      <thead>
+        <tr><th>Time</th><th>Driver</th><th>Vehicle</th><th>Event</th><th>Confidence</th><th>Location</th></tr>
+      </thead>
+      <tbody>
+        {% for i in summary.recent %}
+        <tr>
+          <td>{{ i.event_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>{{ i.driver_id }}</td>
+          <td>{{ i.vehicle_id }}</td>
+          <td><span class="badge {{ i.event_type }}">{{ i.event_type }}</span></td>
+          <td>{{ '%.0f%%' % (i.confidence_score * 100) }}</td>
+          <td>
+            {% if i.gps_lat is not none %}{{ '%.4f, %.4f' % (i.gps_lat, i.gps_lng) }}
+            {% else %}<span class="muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">No incidents recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% macro incident_card(i) %}
+<a class="incident-card" href="{{ url_for('incident_view', incident_id=i.id) }}">
+  <div class="photo">
+    {% if i.screenshot_path %}
+      <img src="{{ url_for('screenshot', relpath=i.screenshot_path) }}"
+           alt="{{ i.event_type }} screenshot" loading="lazy" />
+    {% else %}
+      <div class="no-photo">No screenshot</div>
+    {% endif %}
+    <span class="badge tone-{{ i.event_type | event_tone }} float-badge">
+      {{ i.event_type | event_label }}
+    </span>
+  </div>
+  <div class="meta">
+    <div class="row1">
+      <span class="time">{{ i.clock }}</span>
+      <span class="conf">{{ i.confidence | pct }}</span>
+    </div>
+    <div class="sub">{{ i.driver_id }} · {{ i.vehicle_id }}</div>
+  </div>
+</a>
+{% endmacro %}

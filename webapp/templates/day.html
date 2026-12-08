@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import incident_card %}
+{% block title %}{{ day }} · Driver Monitoring{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{{ url_for('index') }}">← All days</a>
+  <h1 class="page-title">{{ day }}</h1>
+  <p class="page-sub">{{ incidents | length }} incident{{ '' if incidents | length == 1 else 's' }} on this day, newest first.</p>
+
+  {% if incidents %}
+    <div class="incident-grid">
+      {% for i in incidents %}{{ incident_card(i) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">No incidents on {{ day }}.</div>
+  {% endif %}
+{% endblock %}
